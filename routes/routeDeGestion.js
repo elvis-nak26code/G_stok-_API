@@ -47,6 +47,7 @@ router.post('/credit', Auth.authentification, controlleDeGestion.enregistrerCred
 router.get('/creditsList', Auth.authentification, controlleDeGestion.getCredits);
 
 
+
 // information du tableau de bord
 // valeur total des produits en stock
 router.get('/dashboard/totalStockValue', Auth.authentification, controlleDeGestion.getValeurTotalStock);
@@ -70,9 +71,11 @@ router.get('/fournisseurs', Auth.authentification, controlleDeGestion.getFournis
 // valider credit req avec deux parametres : id credit et montant payer
 router.post('/validerCredit/:creditId', Auth.authentification, controlleDeGestion.validerCredit);
 
+// suprimer credit req avec deux parametres : id credit et montant payer
+router.delete('/suprimerCredit/:creditId', Auth.authentification, controlleDeGestion.dellcredit);
+
 // genere une licence
 router.get('/licence', controlleDeGestion.enregistrerLicence);
-
 
 
 

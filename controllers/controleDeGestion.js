@@ -461,7 +461,7 @@ exports.enregistrerCredit = async (req, res) => {
     const Credit = require('../models/credit');
 
     try {
-        let { produits, nomCeancier, numero, montantTotal } = req.body; // Peut être un tableau ou un objet
+        let { produits, nomCeancier, numero, montantTotal , quantitee , montantverse } = req.body; // Peut être un tableau ou un objet
 
         // ✅ Si c’est un objet (clé = produitId), on le transforme en tableau
         if (!Array.isArray(produits)) {
@@ -504,7 +504,9 @@ exports.enregistrerCredit = async (req, res) => {
             nomCeancier,
             numero,
             produits: produits.map(item => item.produitId),
-            montantTotal
+            montantTotal,
+            montanVerse:montantverse,
+            quantitee
         });
         
         
@@ -734,7 +736,7 @@ exports.validerCredit = async (req, res) => {
         // Optionnel : Marquer le crédit comme "validé" ou le supprimer
         await Credit.findByIdAndDelete(creditId);
         user.credits = user.
-credits.filter(c => c._id.toString() !== creditId);
+        credits.filter(c => c._id.toString() !== creditId);
         await user.save();
 
         res.status(200).json({ message: "Crédit validé et sorties enregistrées avec succès" });
@@ -746,6 +748,54 @@ credits.filter(c => c._id.toString() !== creditId);
     }
 }
 
+// annuler credit
+exports.dellcredit= async(req , res) => {
+    const userId = req.user.id;
+    const Produit = require('../models/produit');
+    const Credit = require('../models/credit');
+
+    try {
+        const { creditId } = req.params; // ID du crédit à valider
+
+        const user = await User.findById(userId).populate("produits").populate("credits");
+        if (!user) {
+            return res.status(404).json({ message: "Utilisateur non trouvé" });
+        }
+
+        const credit = await Credit.findById(creditId);
+        if (!credit) {
+            return res.status(404).json({ message: "Crédit non trouvé" });
+        }
+        
+
+        // Vérifier si le crédit appartient à l'utilisateur
+        if (!user.credits.some(c => c._id.toString() === creditId)) {
+            return res.status(403).json({ message: "Vous n'êtes pas autorisé à valider ce crédit" });
+        }
+       
+        for (const produitId of credit.produits) {
+            const produit = await Produit.findById(produitId);
+            if (!produit) {
+                return res.status(404).json({ message: `Produit avec ID ${produitId} non trouvé` });
+            }
+
+        }
+
+        
+        const creditt = await Credit.findByIdAndDelete(creditId)
+        if (!creditt) {
+          return res.status(404).json({ message: "Crédit non trouvé" })
+        }
+    
+        res.json({ message: "Crédit supprimé avec succès" })
+            res.status(200).json({ message: "Crédit suprimer avec succès" });
+            console.log("Crédit suprimer avec succès");
+        }
+    catch (error) {
+        res.status(500).json({ message: error.message });
+        console.log("Erreur lors de la supression du crédit :", error);
+    }
+}
 
 
 // enregistrer une licence
